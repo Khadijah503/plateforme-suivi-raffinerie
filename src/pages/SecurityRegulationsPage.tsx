@@ -20,6 +20,7 @@ export default function SecurityRegulationsPage() {
   const [isRegulationModalOpen, setIsRegulationModalOpen] = useState(false);
   const [editingSecurityData, setEditingSecurityData] = useState(null);
   const [editingRegulationData, setEditingRegulationData] = useState(null);
+  const [isAddRegulationMode, setIsAddRegulationMode] = useState(false);
   
   const { data: securityBypassesData, isLoading: securityLoading } = useSecurityBypassesData();
   const { data: regulationLoopsData, isLoading: regulationLoading } = useRegulationLoopsData();
@@ -120,6 +121,7 @@ export default function SecurityRegulationsPage() {
   const handleCloseRegulationModal = () => {
     setIsRegulationModalOpen(false);
     setEditingRegulationData(null);
+    setIsAddRegulationMode(false);
   };
 
   const handleCloseSecurityModal = () => {
@@ -127,13 +129,15 @@ export default function SecurityRegulationsPage() {
     setEditingSecurityData(null);
   };
 
-  // Ajout explicite d'une boucle (n'ouvre pas automatiquement après edit !)
-  const handleOpenRegulationModalForEdit = (data: any) => {
-    setEditingRegulationData(data);
-    setIsRegulationModalOpen(true);
-  }
+  // Ajout explicite d'une boucle (reset édition, mode "ajout")
   const handleOpenRegulationModalForAdd = () => {
     setEditingRegulationData(null);
+    setIsAddRegulationMode(true);
+    setIsRegulationModalOpen(true);
+  }
+  const handleOpenRegulationModalForEdit = (data: any) => {
+    setEditingRegulationData(data);
+    setIsAddRegulationMode(false);
     setIsRegulationModalOpen(true);
   }
 
@@ -251,17 +255,27 @@ export default function SecurityRegulationsPage() {
         open={isRegulationModalOpen}
         onOpenChange={(open) => {
           setIsRegulationModalOpen(open);
-          if (!open) setEditingRegulationData(null);
+          // Quand on ferme, on reset tout (mode "ajout" ET données d'édition)
+          if (!open) {
+            setEditingRegulationData(null);
+            setIsAddRegulationMode(false);
+          }
         }}
       >
         <DialogContent className="max-w-4xl">
           <DialogHeader>
             <DialogTitle>
-              {editingRegulationData ? 'Modifier' : 'Ajouter'} une Boucle de Régulation
+              {editingRegulationData
+                ? 'Modifier'
+                : isAddRegulationMode
+                  ? 'Ajouter'
+                  : ''} une Boucle de Régulation
             </DialogTitle>
           </DialogHeader>
-          {/* On ne rend le formulaire que si le modal est ouvert. */}
-          {isRegulationModalOpen && (
+          {/* Affiche le formulaire SEULEMENT si : 
+              - on édite (données présentes), OU 
+              - on a explicitement cliqué "Nouvelle Boucle" */}
+          {isRegulationModalOpen && (editingRegulationData !== null || isAddRegulationMode) && (
             <RegulationLoopForm
               onSuccess={handleCloseRegulationModal}
               initialData={editingRegulationData}
