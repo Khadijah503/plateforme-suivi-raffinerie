@@ -28,8 +28,8 @@ export default function SecurityRegulationsPage() {
     const statusConfig = {
       active: { label: "Actif", variant: "destructive" as const },
       expired: { label: "Expiré", variant: "secondary" as const },
-      compliant: { label: "Conforme", variant: "default" as const },
-      non_compliant: { label: "Non conforme", variant: "destructive" as const }
+      compliant: { label: "Bouclé", variant: "default" as const },
+      non_compliant: { label: "Non Bouclé", variant: "destructive" as const }
     };
     
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.active;
@@ -126,6 +126,12 @@ export default function SecurityRegulationsPage() {
     setEditingRegulationData(null);
   };
 
+  // Pour éviter l’ouverture du formulaire en mode ajout
+  const openRegulationModal = () => {
+    setEditingRegulationData(null);
+    setIsRegulationModalOpen(true);
+  };
+
   // Calcul taux de bouclage :
   const boucleCount = regulationLoopsData
     ? regulationLoopsData.filter((row: any) => row.status === "compliant").length
@@ -186,7 +192,7 @@ export default function SecurityRegulationsPage() {
               
               <TabsContent value="regulations" className="space-y-4">
                 <div className="flex justify-between">
-                  <Button onClick={() => setIsRegulationModalOpen(true)}>
+                  <Button onClick={openRegulationModal}>
                     <Plus className="w-4 h-4 mr-2" />
                     Nouvelle Boucle
                   </Button>
