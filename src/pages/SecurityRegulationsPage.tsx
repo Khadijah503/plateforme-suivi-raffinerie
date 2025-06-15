@@ -116,14 +116,10 @@ export default function SecurityRegulationsPage() {
     }
   ];
 
-  // -- Correction ici --
-  // Callback amélioré : ferme le modal et réinitialise bien l'édition, que ce soit après modification ou ajout
+  // Nouveau : réinitialisation synchronisée à la fermeture
   const handleCloseRegulationModal = () => {
     setIsRegulationModalOpen(false);
-    // On fait le reset après un court délai pour éviter tout risque de ré-affichage du formulaire (cas extrêmes de state update)
-    setTimeout(() => {
-      setEditingRegulationData(null);
-    }, 200);
+    setEditingRegulationData(null);
   };
 
   const handleCloseSecurityModal = () => {
@@ -253,7 +249,10 @@ export default function SecurityRegulationsPage() {
       {/* Modal pour les boucles de régulation */}
       <Dialog
         open={isRegulationModalOpen}
-        onOpenChange={handleCloseRegulationModal}
+        onOpenChange={(open) => {
+          setIsRegulationModalOpen(open);
+          if (!open) setEditingRegulationData(null);
+        }}
       >
         <DialogContent className="max-w-4xl">
           <DialogHeader>
@@ -261,10 +260,13 @@ export default function SecurityRegulationsPage() {
               {editingRegulationData ? 'Modifier' : 'Ajouter'} une Boucle de Régulation
             </DialogTitle>
           </DialogHeader>
-          <RegulationLoopForm
-            onSuccess={handleCloseRegulationModal}
-            initialData={editingRegulationData}
-          />
+          {/* On ne rend le formulaire que si le modal est ouvert. */}
+          {isRegulationModalOpen && (
+            <RegulationLoopForm
+              onSuccess={handleCloseRegulationModal}
+              initialData={editingRegulationData}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </SidebarProvider>
