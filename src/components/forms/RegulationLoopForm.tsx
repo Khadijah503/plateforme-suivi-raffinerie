@@ -1,0 +1,130 @@
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAddRegulationLoop } from '@/hooks/useSecurityRegulationsData';
+import { useToast } from '@/hooks/use-toast';
+
+const regulationLoopSchema = z.object({
+  date: z.string().min(1, 'La date est requise'),
+  regulation: z.string().min(1, 'La régulation est requise'),
+  unit: z.string().min(1, 'L\'unité est requise'),
+  status: z.enum(['compliant', 'non_compliant'])
+});
+
+type RegulationLoopFormData = z.infer<typeof regulationLoopSchema>;
+
+interface RegulationLoopFormProps {
+  onSuccess: () => void;
+  initialData?: any;
+}
+
+export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFormProps) {
+  const { toast } = useToast();
+  const addRegulationLoop = useAddRegulationLoop();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting }
+  } = useForm<RegulationLoopFormData>({
+    resolver: zodResolver(regulationLoopSchema),
+    defaultValues: initialData ? {
+      date: initialData.date,
+      regulation: initialData.regulation,
+      unit: initialData.unit,
+      status: initialData.status
+    } : {
+      date: new Date().toISOString().split('T')[0],
+      status: 'compliant' as const
+    }
+  });
+
+  const onSubmit = async (data: RegulationLoopFormData) => {
+    try {
+      // Ensure all required fields are present
+      const completeData = {
+        date: data.date,
+        regulation: data.regulation,
+        unit: data.unit,
+        status: data.status
+      };
+      
+      await addRegulationLoop.mutateAsync(completeData);
+      toast({
+        title: 'Succès',
+        description: 'Boucle de régulation ajoutée avec succès'
+      });
+      onSuccess();
+    } catch (error) {
+      toast({
+        title: 'Erreur',
+        description: 'Erreur lors de l\'ajout de la boucle de régulation',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div>
+        <Label htmlFor="date">Date</Label>
+        <Input
+          id="date"
+          type="date"
+          {...register('date')}
+        />
+        {errors.date && <p className="text-red-500 text-sm">{errors.date.message}</p>}
+      </div>
+
+      <div>
+        <Label htmlFor="regulation">Régulation</Label>
+        <Input
+          id="regulation"
+          {...register('regulation')}
+          placeholder="Ex: PIC-101 - Régulation pression colonne distillation"
+        />
+        {errors.regulation && <p className="text-red-500 text-sm">{errors.regulation.message}</p>}
+      </div>
+
+      <div>
+        <Label htmlFor="unit">Unité</Label>
+        <Input
+          id="unit"
+          {...register('unit')}
+          placeholder="Ex: U-400 Distillation"
+        />
+        {errors.unit && <p className="text-red-500 text-sm">{errors.unit.message}</p>}
+      </div>
+
+      <div>
+        <Label htmlFor="status">Statut</Label>
+        <Select 
+          value={watch('status')} 
+          onValueChange={(value) => setValue('status', value as 'compliant' | 'non_compliant')}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="compliant">Conforme</SelectItem>
+            <SelectItem value="non_compliant">Non conforme</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex gap-2 pt-4">
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Ajout...' : 'Ajouter'}
+        </Button>
+      </div>
+    </form>
+  );
+}

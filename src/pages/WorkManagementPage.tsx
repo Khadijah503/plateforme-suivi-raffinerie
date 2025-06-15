@@ -1,0 +1,177 @@
+
+import { useState } from "react";
+import { AppSidebar } from "@/components/AppSidebar";
+import { SidebarInset, SidebarTrigger, SidebarProvider } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdvancedDataTable } from "@/components/tables/AdvancedDataTable";
+import { WorkManagementForm } from "@/components/forms/WorkManagementForm";
+import { TableActions } from "@/components/common/TableActions";
+import { useWorkManagementData } from "@/hooks/useWorkManagementData";
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+
+export default function WorkManagementPage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingData, setEditingData] = useState(null);
+  
+  const { data: workData, isLoading } = useWorkManagementData();
+
+  const getStatusBadge = (status: string) => {
+    const statusConfig = {
+      pending: { label: "En attente", variant: "secondary" as const },
+      in_progress: { label: "En cours", variant: "default" as const },
+      completed: { label: "Terminé", variant: "default" as const },
+      delayed: { label: "Retardé", variant: "destructive" as const }
+    };
+    
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
+    return <Badge variant={config.variant}>{config.label}</Badge>;
+  };
+
+  const columns = [
+    {
+      key: 'date',
+      label: 'Date',
+      type: 'date' as const,
+      sortable: true,
+      filterable: true,
+      render: (value: string) => format(new Date(value), 'dd/MM/yyyy', { locale: fr })
+    },
+    {
+      key: 'equipment_type',
+      label: 'Type équipement',
+      sortable: true,
+      filterable: true
+    },
+    {
+      key: 'equipment_list',
+      label: 'Équipement',
+      sortable: true,
+      filterable: true
+    },
+    {
+      key: 'tag_equipment',
+      label: 'Tag',
+      sortable: true,
+      filterable: true
+    },
+    {
+      key: 'location',
+      label: 'Localisation',
+      sortable: true,
+      filterable: true
+    },
+    {
+      key: 'planned_action',
+      label: 'Action planifiée',
+      sortable: true,
+      filterable: true,
+      render: (value: string) => (
+        <div className="max-w-xs truncate" title={value}>
+          {value}
+        </div>
+      )
+    },
+    {
+      key: 'responsible',
+      label: 'Responsable',
+      sortable: true,
+      filterable: true
+    },
+    {
+      key: 'realization_percentage',
+      label: 'Réalisation %',
+      type: 'number' as const,
+      sortable: true,
+      filterable: true,
+      render: (value: number) => `${value}%`
+    },
+    {
+      key: 'date_estimate',
+      label: 'Date estimée',
+      type: 'date' as const,
+      sortable: true,
+      filterable: true,
+      render: (value: string) => value ? format(new Date(value), 'dd/MM/yyyy', { locale: fr }) : '-'
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      type: 'status' as const,
+      sortable: true,
+      filterable: true,
+      render: (value: string) => getStatusBadge(value)
+    }
+  ];
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingData(null);
+  };
+
+  return (
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full">
+        <AppSidebar />
+        <SidebarInset>
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <div className="flex items-center gap-2 flex-1">
+              <h1 className="text-lg font-semibold">Gestion des Travaux</h1>
+              <div className="ml-auto">
+                <Button onClick={() => setIsModalOpen(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nouveau Travail
+                </Button>
+              </div>
+            </div>
+          </header>
+          
+          <div className="flex flex-1 flex-col gap-6 p-4">
+            <AdvancedDataTable
+              data={workData || []}
+              columns={columns}
+              title="Gestion des Travaux"
+              enableSearch={true}
+              enableFilters={true}
+              enableExport={true}
+              actions={(row) => (
+                <TableActions
+                  row={row}
+                  onEdit={(data) => {
+                    setEditingData(data);
+                    setIsModalOpen(true);
+                  }}
+                  editComponent={
+                    <WorkManagementForm
+                      onSuccess={handleCloseModal}
+                      initialData={editingData}
+                    />
+                  }
+                />
+              )}
+            />
+          </div>
+        </SidebarInset>
+      </div>
+
+      {/* Modal pour les travaux */}
+      <Dialog open={isModalOpen} onOpenChange={handleCloseModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {editingData ? 'Modifier' : 'Ajouter'} un Travail
+            </DialogTitle>
+          </DialogHeader>
+          <WorkManagementForm
+            onSuccess={handleCloseModal}
+            initialData={editingData}
+          />
+        </DialogContent>
+      </Dialog>
+    </SidebarProvider>
+  );
+}
