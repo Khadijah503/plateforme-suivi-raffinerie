@@ -126,11 +126,15 @@ export default function SecurityRegulationsPage() {
     setEditingRegulationData(null);
   };
 
-  // Pour éviter l’ouverture du formulaire en mode ajout
-  const openRegulationModal = () => {
+  // Ajout explicite d'une boucle (n'ouvre pas automatiquement après edit !)
+  const handleOpenRegulationModalForEdit = (data: any) => {
+    setEditingRegulationData(data);
+    setIsRegulationModalOpen(true);
+  }
+  const handleOpenRegulationModalForAdd = () => {
     setEditingRegulationData(null);
     setIsRegulationModalOpen(true);
-  };
+  }
 
   // Calcul taux de bouclage :
   const boucleCount = regulationLoopsData
@@ -192,7 +196,7 @@ export default function SecurityRegulationsPage() {
               
               <TabsContent value="regulations" className="space-y-4">
                 <div className="flex justify-between">
-                  <Button onClick={openRegulationModal}>
+                  <Button onClick={handleOpenRegulationModalForAdd}>
                     <Plus className="w-4 h-4 mr-2" />
                     Nouvelle Boucle
                   </Button>
@@ -210,10 +214,7 @@ export default function SecurityRegulationsPage() {
                   actions={(row) => (
                     <TableActions
                       row={row}
-                      onEdit={(data) => {
-                        setEditingRegulationData(data);
-                        setIsRegulationModalOpen(true);
-                      }}
+                      onEdit={handleOpenRegulationModalForEdit}
                       editComponent={
                         <RegulationLoopForm
                           onSuccess={handleCloseRegulationModal}
