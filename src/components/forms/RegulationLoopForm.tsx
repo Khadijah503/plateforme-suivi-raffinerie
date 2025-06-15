@@ -1,5 +1,4 @@
 
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -7,9 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAddRegulationLoop } from '@/hooks/useSecurityRegulationsData';
+import { useAddRegulationLoop, useUpdateRegulationLoop } from '@/hooks/useSecurityRegulationsData';
 import { useToast } from '@/hooks/use-toast';
-// AJOUT DE L'IMPORT SUPABASE POUR L'AUTH
 import { supabase } from "@/integrations/supabase/client";
 
 const regulationLoopSchema = z.object({
@@ -29,6 +27,7 @@ interface RegulationLoopFormProps {
 export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFormProps) {
   const { toast } = useToast();
   const addRegulationLoop = useAddRegulationLoop();
+  const updateRegulationLoop = useUpdateRegulationLoop();
 
   const {
     register,
@@ -51,35 +50,47 @@ export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFor
 
   const onSubmit = async (data: RegulationLoopFormData) => {
     try {
-      // OBTENIR L'ID UTILISATEUR COURANT AVANT AJOUT
+      // Obtenir l'utilisateur courant pour le created_by (lors d'un ajout)
       const { data: userData, error: userError } = await supabase.auth.getUser();
       if (userError || !userData?.user?.id) {
         toast({
           title: "Erreur d'authentification",
-          description: "Vous devez être connecté pour ajouter une boucle de régulation.",
+          description: "Vous devez être connecté pour ajouter ou modifier une boucle de régulation.",
           variant: "destructive"
         });
         return;
       }
-
-      const completeData = {
-        date: data.date,
-        regulation: data.regulation,
-        unit: data.unit,
-        status: data.status,
-        created_by: userData.user.id
-      };
-
-      await addRegulationLoop.mutateAsync(completeData);
-      toast({
-        title: 'Succès',
-        description: 'Boucle de régulation ajoutée avec succès'
-      });
+      if (initialData?.id) {
+        // UPDATE
+        await updateRegulationLoop.mutateAsync({ 
+          id: initialData.id, 
+          ...data,
+          created_by: initialData.created_by // on ne le change pas
+        });
+        toast({
+          title: 'Succès',
+          description: 'Boucle de régulation modifiée avec succès'
+        });
+      } else {
+        // AJOUT
+        const completeData = {
+          date: data.date,
+          regulation: data.regulation,
+          unit: data.unit,
+          status: data.status,
+          created_by: userData.user.id
+        };
+        await addRegulationLoop.mutateAsync(completeData);
+        toast({
+          title: 'Succès',
+          description: 'Boucle de régulation ajoutée avec succès'
+        });
+      }
       onSuccess();
     } catch (error) {
       toast({
         title: 'Erreur',
-        description: 'Erreur lors de l\'ajout de la boucle de régulation',
+        description: `Erreur lors de l'${initialData?.id ? 'édition' : 'ajout'} de la boucle de régulation`,
         variant: 'destructive'
       });
     }
@@ -135,10 +146,9 @@ export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFor
 
       <div className="flex gap-2 pt-4">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Ajout...' : 'Ajouter'}
+          {isSubmitting ? (initialData?.id ? 'Modification...' : 'Ajout...') : (initialData?.id ? 'Modifier' : 'Ajouter')}
         </Button>
       </div>
     </form>
   );
 }
-

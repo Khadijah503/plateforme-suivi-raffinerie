@@ -1,4 +1,3 @@
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -94,6 +93,27 @@ export const useAddRegulationLoop = () => {
         .select()
         .single();
       
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['regulation-loops'] });
+    }
+  });
+};
+
+// ajout de la mutation d'update pour la boucle de régulation
+export const useUpdateRegulationLoop = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...entry }: { id: string } & Partial<RegulationEntry> & { created_by?: string }) => {
+      const { data, error } = await supabase
+        .from('regulation_loops')
+        .update(entry)
+        .eq('id', id)
+        .select()
+        .single();
       if (error) throw error;
       return data;
     },
