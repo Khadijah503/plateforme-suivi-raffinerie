@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAddRegulationLoop } from '@/hooks/useSecurityRegulationsData';
 import { useToast } from '@/hooks/use-toast';
+// AJOUT DE L'IMPORT SUPABASE POUR L'AUTH
+import { supabase } from "@/integrations/supabase/client";
 
 const regulationLoopSchema = z.object({
   date: z.string().min(1, 'La date est requise'),
@@ -48,14 +51,25 @@ export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFor
 
   const onSubmit = async (data: RegulationLoopFormData) => {
     try {
-      // Ensure all required fields are present
+      // OBTENIR L'ID UTILISATEUR COURANT AVANT AJOUT
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData?.user?.id) {
+        toast({
+          title: "Erreur d'authentification",
+          description: "Vous devez être connecté pour ajouter une boucle de régulation.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const completeData = {
         date: data.date,
         regulation: data.regulation,
         unit: data.unit,
-        status: data.status
+        status: data.status,
+        created_by: userData.user.id
       };
-      
+
       await addRegulationLoop.mutateAsync(completeData);
       toast({
         title: 'Succès',
@@ -127,3 +141,4 @@ export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFor
     </form>
   );
 }
+
