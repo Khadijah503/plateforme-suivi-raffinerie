@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -111,11 +110,11 @@ export function RegulationLoopForm({ onSuccess, initialData }: RegulationLoopFor
           onValueChange={(value) => setValue('status', value as 'compliant' | 'non_compliant')}
         >
           <SelectTrigger>
-            <SelectValue />
+            <SelectValue placeholder="Choisir un statut" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="compliant">Conforme</SelectItem>
-            <SelectItem value="non_compliant">Non conforme</SelectItem>
+            <SelectItem value="compliant">Bouclé</SelectItem>
+            <SelectItem value="non_compliant">Non Bouclé</SelectItem>
           </SelectContent>
         </Select>
       </div>
