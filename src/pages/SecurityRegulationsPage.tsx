@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { SidebarInset, SidebarTrigger, SidebarProvider } from "@/components/ui/sidebar";
@@ -14,6 +13,7 @@ import { TableActions } from "@/components/common/TableActions";
 import { useSecurityBypassesData, useRegulationLoopsData } from "@/hooks/useSecurityRegulationsData";
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { BouclageRateBadge } from "@/components/security/BouclageRateBadge";
 
 export default function SecurityRegulationsPage() {
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
@@ -126,6 +126,12 @@ export default function SecurityRegulationsPage() {
     setEditingRegulationData(null);
   };
 
+  // Calcul taux de bouclage :
+  const boucleCount = regulationLoopsData
+    ? regulationLoopsData.filter((row: any) => row.status === "compliant").length
+    : 0;
+  const totalCount = regulationLoopsData?.length || 0;
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
@@ -179,11 +185,13 @@ export default function SecurityRegulationsPage() {
               </TabsContent>
               
               <TabsContent value="regulations" className="space-y-4">
-                <div className="flex justify-end">
+                <div className="flex justify-between">
                   <Button onClick={() => setIsRegulationModalOpen(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Nouvelle Boucle
                   </Button>
+                  {/* Affiche le taux de bouclage */}
+                  <BouclageRateBadge boucleCount={boucleCount} totalCount={totalCount} />
                 </div>
                 
                 <AdvancedDataTable
