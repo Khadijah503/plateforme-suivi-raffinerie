@@ -79,7 +79,7 @@ export function CompletedActionsModal({ open, onOpenChange }: CompletedActionsMo
                     <div>
                       <span className="font-medium">Date de réalisation:</span>
                       <p className="text-green-600">
-                        {action.updated_at ? format(parseISO(action.updated_at), 'dd/MM/yyyy', { locale: fr }) : 'Non renseignée'}
+                        {action.created_at ? format(parseISO(action.created_at), 'dd/MM/yyyy', { locale: fr }) : 'Non renseignée'}
                       </p>
                     </div>
                   </div>
