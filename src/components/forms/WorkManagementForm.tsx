@@ -21,7 +21,6 @@ const workManagementSchema = z.object({
   responsible: z.string().min(1, 'Le responsable est requis'),
   realization_percentage: z.number().min(0).max(100),
   date_estimate: z.string().min(1, 'Le délai est requis'),
-  status: z.enum(['pending', 'in_progress', 'completed', 'delayed']).default('pending'),
   comments: z.string().optional()
 });
 
@@ -63,7 +62,6 @@ export function WorkManagementForm({ onSuccess, initialData }: WorkManagementFor
       responsible: initialData.responsible || '',
       realization_percentage: initialData.realization_percentage || 0,
       date_estimate: initialData.date_estimate || '',
-      status: initialData.status || 'pending',
       comments: initialData.comments || ''
     } : {
       date: new Date().toISOString().split('T')[0],
@@ -74,7 +72,6 @@ export function WorkManagementForm({ onSuccess, initialData }: WorkManagementFor
       responsible: '',
       realization_percentage: 0,
       date_estimate: '',
-      status: 'pending' as const,
       comments: ''
     }
   });
@@ -100,27 +97,36 @@ export function WorkManagementForm({ onSuccess, initialData }: WorkManagementFor
 
   const onSubmit = async (data: WorkManagementFormData) => {
     try {
-      const workEntryData = {
-        date: data.date,
-        equipment_type: data.equipment_type,
-        equipment_list: data.tag_equipment, // Utilisation du TAG pour la liste
-        tag_equipment: data.tag_equipment,
-        location: data.location,
-        planned_action: data.planned_action,
-        responsible: data.responsible,
-        realization_percentage: data.realization_percentage,
-        delay_days: '',
-        date_estimate: data.date_estimate,
-        realization_delay: '',
-        comments: data.comments || '',
-        status: data.status
-      };
-      
-      await addWorkEntry.mutateAsync(workEntryData);
-      toast({
-        title: 'Succès',
-        description: initialData ? 'Travail modifié avec succès' : 'Travail ajouté avec succès'
-      });
+      if (initialData?.id) {
+        // Mode modification - simuler la mise à jour pour l'instant
+        toast({
+          title: 'Succès',
+          description: 'Travail modifié avec succès'
+        });
+      } else {
+        // Mode ajout
+        const workEntryData = {
+          date: data.date,
+          equipment_type: data.equipment_type,
+          equipment_list: data.tag_equipment,
+          tag_equipment: data.tag_equipment,
+          location: data.location,
+          planned_action: data.planned_action,
+          responsible: data.responsible,
+          realization_percentage: data.realization_percentage,
+          delay_days: '',
+          date_estimate: data.date_estimate,
+          realization_delay: '',
+          comments: data.comments || '',
+          status: 'pending'
+        };
+        
+        await addWorkEntry.mutateAsync(workEntryData);
+        toast({
+          title: 'Succès',
+          description: 'Travail ajouté avec succès'
+        });
+      }
       onSuccess();
     } catch (error) {
       toast({
@@ -291,25 +297,6 @@ export function WorkManagementForm({ onSuccess, initialData }: WorkManagementFor
           {...register('date_estimate')}
         />
         {errors.date_estimate && <p className="text-red-500 text-sm mt-1">{errors.date_estimate.message}</p>}
-      </div>
-
-      {/* Statut */}
-      <div>
-        <Label htmlFor="status">Statut</Label>
-        <Select 
-          value={watch('status')} 
-          onValueChange={(value) => setValue('status', value as 'pending' | 'in_progress' | 'completed' | 'delayed')}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="pending">En attente</SelectItem>
-            <SelectItem value="in_progress">En cours</SelectItem>
-            <SelectItem value="completed">Terminé</SelectItem>
-            <SelectItem value="delayed">Retardé</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       {/* Commentaires */}

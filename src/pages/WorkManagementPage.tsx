@@ -3,12 +3,13 @@ import { useState } from "react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { SidebarInset, SidebarTrigger, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Plus, AlertTriangle } from "lucide-react";
+import { Plus, AlertTriangle, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdvancedDataTable } from "@/components/tables/AdvancedDataTable";
 import { WorkManagementForm } from "@/components/forms/WorkManagementForm";
 import { OverdueActionsModal } from "@/components/work-management/OverdueActionsModal";
+import { CompletedActionsModal } from "@/components/work-management/CompletedActionsModal";
 import { TableActions } from "@/components/common/TableActions";
 import { useWorkManagementData } from "@/hooks/useWorkManagementData";
 import { format, isAfter, parseISO } from 'date-fns';
@@ -18,6 +19,7 @@ export default function WorkManagementPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingData, setEditingData] = useState(null);
   const [isOverdueModalOpen, setIsOverdueModalOpen] = useState(false);
+  const [isCompletedModalOpen, setIsCompletedModalOpen] = useState(false);
   
   const { data: workData, isLoading } = useWorkManagementData();
 
@@ -29,17 +31,8 @@ export default function WorkManagementPage() {
     return isAfter(today, estimatedDate);
   }).length || 0;
 
-  const getStatusBadge = (status: string) => {
-    const statusConfig = {
-      pending: { label: "En attente", variant: "secondary" as const },
-      in_progress: { label: "En cours", variant: "default" as const },
-      completed: { label: "Terminé", variant: "default" as const },
-      delayed: { label: "Retardé", variant: "destructive" as const }
-    };
-    
-    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
-    return <Badge variant={config.variant}>{config.label}</Badge>;
-  };
+  // Compter les actions réalisées
+  const completedCount = workData?.filter(item => item.status === 'completed').length || 0;
 
   const columns = [
     {
@@ -101,14 +94,6 @@ export default function WorkManagementPage() {
       sortable: true,
       filterable: true,
       render: (value: string) => value ? format(new Date(value), 'dd/MM/yyyy', { locale: fr }) : '-'
-    },
-    {
-      key: 'status',
-      label: 'Statut',
-      type: 'status' as const,
-      sortable: true,
-      filterable: true,
-      render: (value: string) => getStatusBadge(value)
     }
   ];
 
@@ -142,6 +127,19 @@ export default function WorkManagementPage() {
                   {overdueCount > 0 && (
                     <Badge variant="destructive" className="ml-2">
                       {overdueCount}
+                    </Badge>
+                  )}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsCompletedModalOpen(true)}
+                  className="text-green-600 border-green-200 hover:bg-green-50"
+                >
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Actions réalisées
+                  {completedCount > 0 && (
+                    <Badge variant="secondary" className="ml-2">
+                      {completedCount}
                     </Badge>
                   )}
                 </Button>
@@ -197,6 +195,12 @@ export default function WorkManagementPage() {
       <OverdueActionsModal 
         open={isOverdueModalOpen}
         onOpenChange={setIsOverdueModalOpen}
+      />
+
+      {/* Modal pour les actions réalisées */}
+      <CompletedActionsModal 
+        open={isCompletedModalOpen}
+        onOpenChange={setIsCompletedModalOpen}
       />
     </SidebarProvider>
   );
