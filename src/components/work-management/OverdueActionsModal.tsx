@@ -23,9 +23,9 @@ export function OverdueActionsModal({ open, onOpenChange }: OverdueActionsModalP
   const [selectedAction, setSelectedAction] = useState<any>(null);
   const [completionComment, setCompletionComment] = useState('');
 
-  // Filtrer les actions en retard
+  // Filtrer les actions en retard (délai dépassé ET pas 100% de réalisation)
   const overdueActions = workData?.filter(item => {
-    if (!item.date_estimate || item.status === 'completed') return false;
+    if (!item.date_estimate || item.realization_percentage === 100) return false;
     const estimatedDate = parseISO(item.date_estimate);
     const today = new Date();
     return isAfter(today, estimatedDate);
@@ -33,7 +33,7 @@ export function OverdueActionsModal({ open, onOpenChange }: OverdueActionsModalP
 
   const handleMarkAsCompleted = async (action: any) => {
     try {
-      // Ici, on simule la mise à jour du statut vers 'completed'
+      // Ici, on simule la mise à jour du statut vers 100% de réalisation
       // Dans une vraie application, on ferait une mutation pour mettre à jour l'enregistrement
       console.log('Marking action as completed:', action.id, completionComment);
       

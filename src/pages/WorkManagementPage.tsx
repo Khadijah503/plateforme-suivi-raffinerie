@@ -23,16 +23,16 @@ export default function WorkManagementPage() {
   
   const { data: workData, isLoading } = useWorkManagementData();
 
-  // Compter les actions en retard
+  // Compter les actions en retard (délai dépassé ET pas 100% de réalisation)
   const overdueCount = workData?.filter(item => {
-    if (!item.date_estimate || item.status === 'completed') return false;
+    if (!item.date_estimate || item.realization_percentage === 100) return false;
     const estimatedDate = parseISO(item.date_estimate);
     const today = new Date();
     return isAfter(today, estimatedDate);
   }).length || 0;
 
-  // Compter les actions réalisées
-  const completedCount = workData?.filter(item => item.status === 'completed').length || 0;
+  // Compter les actions réalisées (100% de réalisation)
+  const completedCount = workData?.filter(item => item.realization_percentage === 100).length || 0;
 
   const columns = [
     {

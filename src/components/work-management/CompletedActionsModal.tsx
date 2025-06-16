@@ -15,8 +15,8 @@ interface CompletedActionsModalProps {
 export function CompletedActionsModal({ open, onOpenChange }: CompletedActionsModalProps) {
   const { data: workData } = useWorkManagementData();
 
-  // Filtrer les actions réalisées
-  const completedActions = workData?.filter(item => item.status === 'completed') || [];
+  // Filtrer les actions réalisées (100% de réalisation)
+  const completedActions = workData?.filter(item => item.realization_percentage === 100) || [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -67,14 +67,20 @@ export function CompletedActionsModal({ open, onOpenChange }: CompletedActionsMo
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="font-medium">Date prévue:</span>
-                      <p>{format(parseISO(action.date_estimate), 'dd/MM/yyyy', { locale: fr })}</p>
-                    </div>
+                  <div className="grid grid-cols-3 gap-4 text-sm">
                     <div>
                       <span className="font-medium">Date de création:</span>
                       <p>{format(parseISO(action.date), 'dd/MM/yyyy', { locale: fr })}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium">Délai prévu:</span>
+                      <p>{format(parseISO(action.date_estimate), 'dd/MM/yyyy', { locale: fr })}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium">Date de réalisation:</span>
+                      <p className="text-green-600">
+                        {action.updated_at ? format(parseISO(action.updated_at), 'dd/MM/yyyy', { locale: fr }) : 'Non renseignée'}
+                      </p>
                     </div>
                   </div>
 
