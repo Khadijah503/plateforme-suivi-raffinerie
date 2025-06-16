@@ -118,7 +118,7 @@ export function WorkManagementForm({ onSuccess, initialData }: WorkManagementFor
           date_estimate: data.date_estimate,
           realization_delay: '',
           comments: data.comments || '',
-          status: 'pending'
+          status: 'pending' as const
         };
         
         await addWorkEntry.mutateAsync(workEntryData);
