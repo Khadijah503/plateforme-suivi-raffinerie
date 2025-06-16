@@ -48,23 +48,18 @@ export default function WorkManagementPage() {
       type: 'date' as const,
       sortable: true,
       filterable: true,
-      render: (value: string) => format(new Date(value), 'dd/MM/yyyy', { locale: fr })
+      render: (value: string) => value ? format(new Date(value), 'dd/MM/yyyy', { locale: fr }) : '-'
     },
     {
       key: 'equipment_type',
       label: 'Type équipement',
       sortable: true,
-      filterable: true
-    },
-    {
-      key: 'equipment_list',
-      label: 'Équipement',
-      sortable: true,
-      filterable: true
+      filterable: true,
+      render: (value: string) => value ? value.charAt(0).toUpperCase() + value.slice(1) : '-'
     },
     {
       key: 'tag_equipment',
-      label: 'Tag',
+      label: 'TAG Équipement',
       sortable: true,
       filterable: true
     },
@@ -76,7 +71,7 @@ export default function WorkManagementPage() {
     },
     {
       key: 'planned_action',
-      label: 'Action planifiée',
+      label: 'Action prévue',
       sortable: true,
       filterable: true,
       render: (value: string) => (
@@ -93,15 +88,15 @@ export default function WorkManagementPage() {
     },
     {
       key: 'realization_percentage',
-      label: 'Réalisation %',
+      label: 'Réalisation (%)',
       type: 'number' as const,
       sortable: true,
       filterable: true,
-      render: (value: number) => `${value}%`
+      render: (value: number) => `${value || 0}%`
     },
     {
       key: 'date_estimate',
-      label: 'Date estimée',
+      label: 'Délai',
       type: 'date' as const,
       sortable: true,
       filterable: true,
@@ -120,6 +115,11 @@ export default function WorkManagementPage() {
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setEditingData(null);
+  };
+
+  const handleEdit = (data: any) => {
+    setEditingData(data);
+    setIsModalOpen(true);
   };
 
   return (
@@ -157,17 +157,14 @@ export default function WorkManagementPage() {
             <AdvancedDataTable
               data={workData || []}
               columns={columns}
-              title="Gestion des Travaux"
+              title="Liste des Travaux"
               enableSearch={true}
               enableFilters={true}
               enableExport={true}
               actions={(row) => (
                 <TableActions
                   row={row}
-                  onEdit={(data) => {
-                    setEditingData(data);
-                    setIsModalOpen(true);
-                  }}
+                  onEdit={handleEdit}
                   editComponent={
                     <WorkManagementForm
                       onSuccess={handleCloseModal}
@@ -181,7 +178,7 @@ export default function WorkManagementPage() {
         </SidebarInset>
       </div>
 
-      {/* Modal pour les travaux */}
+      {/* Modal pour ajouter/modifier un travail */}
       <Dialog open={isModalOpen} onOpenChange={handleCloseModal}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
