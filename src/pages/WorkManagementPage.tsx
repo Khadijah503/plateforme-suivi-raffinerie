@@ -3,21 +3,31 @@ import { useState } from "react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { SidebarInset, SidebarTrigger, SidebarProvider } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdvancedDataTable } from "@/components/tables/AdvancedDataTable";
 import { WorkManagementForm } from "@/components/forms/WorkManagementForm";
+import { OverdueActionsModal } from "@/components/work-management/OverdueActionsModal";
 import { TableActions } from "@/components/common/TableActions";
 import { useWorkManagementData } from "@/hooks/useWorkManagementData";
-import { format } from 'date-fns';
+import { format, isAfter, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 export default function WorkManagementPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingData, setEditingData] = useState(null);
+  const [isOverdueModalOpen, setIsOverdueModalOpen] = useState(false);
   
   const { data: workData, isLoading } = useWorkManagementData();
+
+  // Compter les actions en retard
+  const overdueCount = workData?.filter(item => {
+    if (!item.date_estimate || item.status === 'completed') return false;
+    const estimatedDate = parseISO(item.date_estimate);
+    const today = new Date();
+    return isAfter(today, estimatedDate);
+  }).length || 0;
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -121,7 +131,20 @@ export default function WorkManagementPage() {
             <SidebarTrigger className="-ml-1" />
             <div className="flex items-center gap-2 flex-1">
               <h1 className="text-lg font-semibold">Gestion des Travaux</h1>
-              <div className="ml-auto">
+              <div className="ml-auto flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsOverdueModalOpen(true)}
+                  className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                >
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Actions en retard
+                  {overdueCount > 0 && (
+                    <Badge variant="destructive" className="ml-2">
+                      {overdueCount}
+                    </Badge>
+                  )}
+                </Button>
                 <Button onClick={() => setIsModalOpen(true)}>
                   <Plus className="w-4 h-4 mr-2" />
                   Nouveau Travail
@@ -172,6 +195,12 @@ export default function WorkManagementPage() {
           />
         </DialogContent>
       </Dialog>
+
+      {/* Modal pour les actions en retard */}
+      <OverdueActionsModal 
+        open={isOverdueModalOpen}
+        onOpenChange={setIsOverdueModalOpen}
+      />
     </SidebarProvider>
   );
 }
