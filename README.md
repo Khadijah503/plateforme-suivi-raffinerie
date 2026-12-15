@@ -1,4 +1,10 @@
-# Plateforme de Gestion d'Activité de Raffinerie
+# Plateforme de suivi d'activité d'une raffinerie
+
+Application web de supervision des opérations d'une raffinerie : indicateurs en temps réel, saisie des données journalières par les équipes, alertes en cas de dépassement de seuil, et droits d'accès par rôle sécurisés au niveau de la base (Row-Level Security).
+
+**Stack** : React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Query, Supabase (PostgreSQL, authentification, RLS).
+
+Projet réalisé par Khadidiatou Diome.
 
 ## Description de l'application
 
