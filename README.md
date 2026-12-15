@@ -6,6 +6,25 @@ Application web de supervision des opérations d'une raffinerie : indicateurs en
 
 Projet réalisé par Khadidiatou Diome.
 
+## Aperçu
+
+![Configuration du système : rôles, seuils d’alerte et sécurité.](docs/captures/7-roles.jpg)
+*Configuration du système : rôles, seuils d’alerte et sécurité.*
+
+![Saisie d’une mesure du traitement des eaux.](docs/captures/2-traitement-eaux.jpg)
+*Saisie d’une mesure du traitement des eaux.*
+
+![Suivi de la qualité des produits.](docs/captures/3-qualite.jpg)
+*Suivi de la qualité des produits.*
+
+![Gestion des équipements : problèmes, incidents, disponibilité.](docs/captures/4-equipements.jpg)
+*Gestion des équipements : problèmes, incidents, disponibilité.*
+
+![Travaux d’arrêt technique.](docs/captures/6-arret-technique.jpg)
+*Travaux d’arrêt technique.*
+
+Plus de détails sur le [portfolio](https://khadijah503.github.io/#/projet/raffinerie).
+
 ## Description de l'application
 
 Cette application web est une plateforme de surveillance et de gestion des opérations pour une raffinerie. Elle permet de suivre en temps réel les indicateurs clés de performance, de gérer les données liées au traitement des eaux, à la qualité des produits, aux équipements, ainsi qu'aux arrêts et démarrages des unités. La plateforme est conçue pour faciliter la saisie manuelle des données journalières, alerter en cas de dépassement de seuils et fournir des tableaux de bord pour une meilleure visibilité opérationnelle.
